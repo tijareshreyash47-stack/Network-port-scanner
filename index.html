@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network Port Scanner</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #080f1c;
+            color: white;
+            min-height: 100vh;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        header h1 {
+            color: #00e5ff;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #9aa9bd;
+        }
+
+        .scanner {
+            background: #111d30;
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid #243b55;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            color: #00e5ff;
+        }
+
+        .input-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #cbd5e1;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border-radius: 6px;
+            border: 1px solid #334b65;
+            background: #080f1c;
+            color: white;
+            outline: none;
+        }
+
+        .range {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        button {
+            padding: 13px 22px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 8px 5px 0 0;
+        }
+
+        .start {
+            background: #00d9a6;
+            color: #061a18;
+        }
+
+        .stop {
+            background: #ff4757;
+            color: white;
+        }
+
+        .progress {
+            width: 100%;
+            height: 10px;
+            background: #26364a;
+            border-radius: 10px;
+            margin-top: 25px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: #00e5ff;
+            transition: width 0.3s;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .stat-card {
+            background: #111d30;
+            padding: 20px;
+            text-align: center;
+            border-radius: 10px;
+        }
+
+        .stat-card h3 {
+            color: #9aa9bd;
+            font-size: 14px;
+        }
+
+        .stat-card p {
+            font-size: 26px;
+            margin-top: 10px;
+            color: #00e5ff;
+        }
+
+        .results {
+            background: #111d30;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            min-width: 450px;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #26364a;
+        }
+
+        th {
+            color: #00e5ff;
+        }
+
+        .open {
+            color: #00e5a0;
+        }
+
+        .closed {
+            color: #ff6675;
+        }
+
+        #status {
+            color: #facc15;
+            margin-top: 15px;
+        }
+
+        footer {
+            text-align: center;
+            color: #718096;
+            margin-top: 30px;
+            font-size: 13px;
+        }
+
+        @media(max-width: 600px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+            .range {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>🛡 Network Port Scanner</h1>
+        <p>Cybersecurity Network Scanning Dashboard</p>
+    </header>
+
+    <div class="scanner">
+        <h2>Scan Configuration</h2>
+
+        <div class="input-group">
+            <label>Target IP Address</label>
+            <input type="text" id="ip"
+                placeholder="Example: 192.168.1.1">
+        </div>
+
+        <div class="range">
+            <div class="input-group">
+                <label>Starting Port</label>
+                <input type="number" id="startPort"
+                    value="1" min="1" max="65535">
+            </div>
+
+            <div class="input-group">
+                <label>Ending Port</label>
+                <input type="number" id="endPort"
+                    value="100" min="1" max="65535">
+            </div>
+        </div>
+
+        <button class="start" onclick="startScan()">
+            Start Scan
+        </button>
+
+        <button class="stop" onclick="stopScan()">
+            Stop Scan
+        </button>
+
+        <div class="progress">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <p id="status">Status: Waiting for scan...</p>
+    </div>
+
+    <div class="stats">
+        <div class="stat-card">
+            <h3>Total Ports</h3>
+            <p id="total">0</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Open Ports</h3>
+            <p id="openCount">0</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Closed Ports</h3>
+            <p id="closedCount">0</p>
+        </div>
+    </div>
+
+    <div class="results">
+        <h2>Scan Results</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Port</th>
+                    <th>Service</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="results">
+                <tr>
+                    <td colspan="3">No scan results available</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <footer>
+        Network Port Scanner | Cybersecurity Project
+    </footer>
+
+</div>
+
+<script>
+    let scanning = false;
+
+    function startScan() {
+        const ip = document.getElementById("ip").value.trim();
+        const start = Number(document.getElementById("startPort").value);
+        const end = Number(document.getElementById("endPort").value);
+
+        if (!ip) {
+            alert("Please enter a target IP address");
+            return;
+        }
+
+        if (start < 1 || end > 65535 || start > end) {
+            alert("Enter a valid port range");
+            return;
+        }
+
+        alert("Connect this interface to your Python backend to perform a real scan. Use only systems you own or have permission to test.");
+    }
+
+    function stopScan() {
+        scanning = false;
+        document.getElementById("status").innerText =
+            "Status: Scan stopped";
+    }
+</script>
+
+</body>
+</html>
